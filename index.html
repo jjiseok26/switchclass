@@ -54,6 +54,8 @@
         thead tr:nth-child(1) th { top: 0; border-bottom: 2px solid #bdc1c6; }
         thead tr:nth-child(2) th { top: 23px; border-bottom: 2px solid #bdc1c6; } 
         tbody td:first-child { position: sticky; left: 0; z-index: 5; background-color: #f8f9fa; font-weight: 700; color: #202124; border-right: 2px solid #bdc1c6; }
+        .teacher-name-edit { color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+        .teacher-name-edit:hover { color: #1967d2; }
         thead tr th:first-child { z-index: 15; left: 0; border-right: 2px solid #bdc1c6; }
         #table-head { position: sticky; top: 0; z-index: 15; }
         #table-head th { top: auto; }
@@ -1095,6 +1097,7 @@
             headers: [],
             teachers: [],
             teacherMeta: [],      // 엑셀 교사명 셀의 원본 텍스트(담임반/과목 정보 보존)
+            teacherNameOverrides: [],
             timeNames: [],
             currentSelection: { row: -1, col: -1, baseClass: "", rawClass: "" },
             targetSelection: { row: -1, col: -1 },
@@ -1250,7 +1253,31 @@
         }
 
         function getTeacherDisplayName(rowIndex) {
-            return cleanTeacherDisplayName(state.teachers[rowIndex] || '');
+            return state.teacherNameOverrides[rowIndex] || cleanTeacherDisplayName(state.teachers[rowIndex] || '');
+        }
+
+        function editTeacherName(rowIndex, button) {
+            const oldName = getTeacherDisplayName(rowIndex);
+            const entered = window.prompt('변경할 교사 이름을 입력하세요.', oldName);
+            if (entered === null) return;
+            const name = entered.normalize('NFKC').trim().replace(/\s+/g, ' ');
+            if (!name || name !== cleanTeacherDisplayName(name)) {
+                showMsg('교사 이름은 한글, 영문, 공백으로 입력해 주세요.', 'error');
+                return;
+            }
+            if (name === oldName) return;
+            state.teacherNameOverrides[rowIndex] = name;
+            button.textContent = name;
+            button.setAttribute('aria-label', `${name} 이름 변경`);
+            if (state.currentSelection.row !== -1) resetSelection(false);
+            if (normalizeTeacherSearchText(DOM.teacherSearchInput.value) === normalizeTeacherSearchText(oldName)) {
+                DOM.teacherSearchInput.value = name;
+                persistedMainTeacherSearch = name;
+            }
+            populateTeacherSearchOptions();
+            restoreTeacherSearchAfterRender();
+            const saved = saveTimetableLocal(state._lastFileName);
+            showMsg(saved ? `교사 이름을 ${name}(으)로 변경했습니다.` : '교사 이름을 변경했지만 브라우저에 저장하지 못했습니다.', saved ? 'success' : 'error');
         }
 
         function populateTeacherSearchOptions() {
@@ -1347,7 +1374,7 @@
                 const displayName = getTeacherDisplayName(rowIndex);
                 const fullTeacherText = String(teacherText || '');
                 if (normalizeTeacherSearchText(displayName).includes(normalizedQuery) ||
-                    normalizeTeacherSearchText(fullTeacherText).includes(normalizedQuery)) {
+                    (!state.teacherNameOverrides[rowIndex] && normalizeTeacherSearchText(fullTeacherText).includes(normalizedQuery))) {
                     matches.push(rowIndex);
                 }
                 return matches;
@@ -2606,8 +2633,9 @@
             try {
                 const payload = {
                     headers: state.headers,
-                    timetableData: state.timetableData,
+                    timetableData: state.virtualBase || state.timetableData,
                     teacherMeta: state.teacherMeta || [],
+                    teacherNameOverrides: state.teacherNameOverrides,
                     fileName: fileName || "",
                     savedAt: new Date().toISOString()
                 };
@@ -2636,6 +2664,10 @@
 
                 state.headers = payload.headers;
                 state.timetableData = payload.timetableData;
+                state._lastFileName = payload.fileName;
+                state.teacherNameOverrides = Array.isArray(payload.teacherNameOverrides)
+                    ? payload.teacherNameOverrides.map(cleanTeacherDisplayName)
+                    : [];
                 state.teachers = state.timetableData.map(row => row[0]);
                 state.teacherMeta = Array.isArray(payload.teacherMeta)
                     ? payload.teacherMeta
@@ -3116,7 +3148,7 @@
             return (tLines[1] || "").trim();
         }
 
-        function teacherName(r) { return cleanTeacherDisplayName(state.teachers[r] || ''); }
+        function teacherName(r) { return getTeacherDisplayName(r); }
 
         // 교체(swap) 확정 정보를 계획서 항목으로 변환
         function buildSwapEntry(myR, myC, partnerR, partnerC, options = {}) {
@@ -4257,7 +4289,10 @@
                 const exportedAt = new Date().toLocaleString('ko-KR');
                 const ws = buildStyledTimetableSheet(
                     state.headers,
-                    state.timetableData,
+                    state.timetableData.map((row, index) => {
+                        const name = state.teacherNameOverrides[index];
+                        return name ? [[name, ...String(row[0]).split('\n').slice(1)].join('\n'), ...row.slice(1)] : row;
+                    }),
                     {
                         title: '교과 시간표',
                         note: `내보낸 날짜: ${exportedAt}  |  셀을 수정한 뒤 이 프로그램에서 다시 불러올 수 있습니다.`
@@ -4322,6 +4357,7 @@
             state.headers = [ validCols.map(idx => idx === tCol ? "교사명" : (rawH0[idx] || "")), validCols.map(idx => idx === tCol ? "" : (rawH1[idx] || "")) ];
             state.timetableData = [];
             state.teacherMeta = [];
+            state.teacherNameOverrides = [];
             let currRow = null;
             let currTeacherMeta = '';
             for (let i = dayHeaderIndex + 2; i < jsonArray.length; i++) {
@@ -4399,9 +4435,16 @@
                         // 메인 시간표의 교사명도 괄호/특수문자 메타정보는 숨기되,
                         // 기존 두 번째 줄의 과목 정보는 그대로 유지한다.
                         const teacherLines = String(cell || '').split('\n');
-                        const displayName = cleanTeacherDisplayName(teacherLines[0] || '');
+                        const displayName = getTeacherDisplayName(rI);
                         const rest = teacherLines.slice(1).map(v => String(v || '').trim()).filter(Boolean);
-                        td.innerText = [displayName, ...rest].filter(Boolean).join('\n');
+                        const editButton = document.createElement('button');
+                        editButton.type = 'button';
+                        editButton.className = 'teacher-name-edit';
+                        editButton.textContent = displayName || '이름 입력';
+                        editButton.title = '교사 이름 변경';
+                        editButton.setAttribute('aria-label', `${displayName || '교사'} 이름 변경`);
+                        editButton.onclick = () => editTeacherName(rI, editButton);
+                        td.append(editButton, rest.length ? '\n' + rest.join('\n') : '');
                         td.classList.add("border-thick-r");
                     } else {
                         if (dayEndIdx.has(cI)) td.classList.add("border-thick-r");
@@ -4501,7 +4544,7 @@
                 const tLines = String(dataBefore?.[r]?.[0] || '').split('\n');
                 return String(tLines[1] || '').trim();
             };
-            const teacherFrom = r => cleanTeacherDisplayName(String(dataBefore?.[r]?.[0] || '').split('\n')[0].trim());
+            const teacherFrom = r => getTeacherDisplayName(r);
 
             for (let i = 0; i + 1 < list.length; i += 2) {
                 const a = list[i], b = list[i + 1];
@@ -4830,7 +4873,7 @@
             document.querySelectorAll('.cell-empty-target').forEach(el => el.classList.remove('cell-empty-target'));
             clearDestinationMarkers();
             
-            const targetName = state.teachers[row], myName = state.teachers[myR];
+            const targetName = teacherName(row), myName = teacherName(myR);
             const myTime = state.timeNames[myC], targetTime = state.timeNames[col];
 
             DOM.msg2way.innerHTML = `
