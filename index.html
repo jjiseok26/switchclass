@@ -958,10 +958,11 @@
                     <label for="plan-doc">관련공문</label>
                     <input type="text" id="plan-doc" placeholder="예: 금구중-1234 (2026.7.10.)" class="flex-1">
                 </div>
-                <div class="flex items-center gap-2 ml-auto">
+                <div class="flex flex-wrap items-center gap-2 ml-auto">
                     <button id="btn-add-empty-row" class="flex items-center gap-1 bg-white text-google-textSecondary border border-google-border hover:bg-google-bg font-medium px-3 py-1.5 rounded-full text-xs">
                         <span class="material-symbols-outlined text-[15px]">add</span> 빈 행
                     </button>
+                    <button id="btn-clear-plan" type="button" class="bg-white text-google-red border border-google-border hover:bg-red-50 font-medium px-3 py-1.5 rounded-full text-xs">전체 삭제</button>
                     <button id="btn-excel-plan" class="flex items-center gap-1 bg-white text-google-green border border-google-border hover:bg-green-50 font-medium px-3 py-1.5 rounded-full text-xs shadow-sm" title="현재 화면의 결보강계획서를 엑셀 파일로 저장합니다">
                         <span class="material-symbols-outlined text-[16px]">table_view</span> 엑셀 다운로드
                     </button>
@@ -980,6 +981,16 @@
                     용지의 모든 칸은 클릭해서 직접 수정할 수 있습니다. 결재 칸은 ＋·－ 버튼으로 추가하거나 삭제할 수 있으며 인쇄/PDF에도 그대로 반영됩니다.
                 </div>
             </div>
+            <details id="plan-notice" class="no-print border-b border-google-border bg-white px-4 py-2 text-xs">
+                <summary class="cursor-pointer font-bold text-google-blue">수업 변경 안내 메시지</summary>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <label for="plan-notice-recipient">받는 교사</label>
+                    <select id="plan-notice-recipient" class="rounded border border-google-border px-2 py-1"></select>
+                    <button id="btn-copy-plan-notice" type="button" class="rounded-full bg-google-blue px-3 py-1.5 font-medium text-white disabled:opacity-50">메시지 복사</button>
+                    <span id="plan-notice-status" role="status"></span>
+                </div>
+                <textarea id="plan-notice-text" aria-label="수업 변경 안내 메시지" readonly rows="5" class="mt-2 block w-full rounded border border-google-border p-2" placeholder="계획서에 수업 교체나 보강 내용을 입력해 주세요."></textarea>
+            </details>
             <div class="sheet-scroll">
                 <div id="plan-sheet"></div>
             </div>
@@ -3030,6 +3041,13 @@
                 resetAddPlanButtonLabel();
             });
             DOM.btnPlan.addEventListener('click', openPlanModal);
+            document.getElementById('btn-clear-plan').addEventListener('click', clearPlan);
+            document.getElementById('plan-notice').addEventListener('toggle', event => {
+                if (event.currentTarget.open) updatePlanNotice();
+            });
+            document.getElementById('plan-notice-recipient').addEventListener('change', updatePlanNotice);
+            document.getElementById('btn-copy-plan-notice').addEventListener('click', copyPlanNotice);
+            DOM.planSheet.addEventListener('input', () => refreshOpenPlanNotice());
             document.getElementById('btn-close-plan').addEventListener('click', closePlanModal);
             document.getElementById('plan-backdrop').addEventListener('click', closePlanModal);
             document.getElementById('btn-excel-plan').addEventListener('click', downloadPlanExcel);
@@ -3073,6 +3091,7 @@
             });
             DOM.planBaseDate.addEventListener('change', () => {
                 updateAutoDates();
+                refreshOpenPlanNotice();
                 scheduleAppStateSave();
             });
             DOM.planReason.addEventListener('change', () => {
@@ -3282,7 +3301,11 @@
         function updateAutoDates() {
             document.querySelectorAll('#plan-sheet [data-auto="date"]').forEach(el => {
                 const day = el.dataset.day;
-                if (day) el.textContent = fmtShort(weekDateOf(day), day);
+                if (day) {
+                    const deleteButton = el.querySelector('.row-del-btn');
+                    el.textContent = fmtShort(weekDateOf(day), day);
+                    if (deleteButton) el.append(deleteButton);
+                }
             });
             const p = computePeriodText();
             const s = document.querySelector('[data-auto="period-start"]');
@@ -3328,7 +3351,20 @@
                 saveAppState({ captureDraft: false });
             }
             renderPlanSheet(); // 인덱스 재계산을 위해 다시 그림
+            refreshOpenPlanNotice();
             scheduleAppStateSave();
+        }
+
+        function clearPlan() {
+            if (!window.confirm('결보강계획서의 모든 수업 내역과 관련공문을 삭제할까요? 직접 입력한 내용도 삭제됩니다.')) return;
+            clearTimeout(appStateSaveTimer);
+            state.plan.length = 0;
+            DOM.planDoc.value = '';
+            updatePlanBadge();
+            invalidatePlanDraft();
+            renderPlanSheet();
+            if (!saveAppState()) window.alert('계획서를 비웠지만 브라우저에 저장하지 못했습니다.');
+            refreshOpenPlanNotice();
         }
         // ---------- 결재란 (고정 크기, 칸 추가/삭제 가능) ----------
         state.approvalCols = ['계', '교감'];
@@ -3503,6 +3539,66 @@
                 reason: reasonRows[0]?.[1] || DOM.planReason.value || '',
                 doc: reasonRows[1]?.[1] || DOM.planDoc.value || ''
             };
+        }
+
+        function buildPlanNoticeRows(bodyRows) {
+            const time = (date, period) => [date, /^\d+$/.test(period) ? `${period}교시` : period].filter(Boolean).join(' ') || '시간 미정';
+            const lesson = (subject, teacher) => [subject, teacher && `${teacher} 선생님`].filter(Boolean).join(' · ') || '수업';
+            const notices = [];
+            for (const [date, period, room, subject, teacher, swapDate, swapPeriod, swapSubject, swapTeacher, , reliefSubject, reliefTeacher] of bodyRows) {
+                const classroom = room ? ` ${room}` : '';
+                const before = time(date, period);
+                if (swapDate || swapPeriod || swapSubject || swapTeacher) {
+                    const after = time(swapDate, swapPeriod);
+                    notices.push({
+                        teachers: [teacher, swapTeacher],
+                        text: `[수업 교체]${classroom}\n- ${lesson(subject, teacher)}: ${before} → ${after}\n- ${lesson(swapSubject, swapTeacher)}: ${after} → ${before}`
+                    });
+                }
+                if (reliefSubject || reliefTeacher) {
+                    notices.push({
+                        teachers: [teacher, reliefTeacher],
+                        text: `[보강]${classroom} ${before}\n- 기존: ${lesson(subject, teacher)}\n- 보강: ${lesson(reliefSubject || subject, reliefTeacher)}`
+                    });
+                }
+            }
+            return notices;
+        }
+
+        function updatePlanNotice() {
+            const select = document.getElementById('plan-notice-recipient');
+            const textarea = document.getElementById('plan-notice-text');
+            const notices = buildPlanNoticeRows(currentPlanExportData().bodyRows);
+            const teachers = [...new Set(notices.flatMap(item => item.teachers).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b, 'ko'));
+            const recipient = teachers.includes(select.value) ? select.value : '';
+            select.replaceChildren(new Option('전체 안내', ''), ...teachers.map(name => new Option(name, name)));
+            select.value = recipient;
+            const lines = notices.filter(item => !recipient || item.teachers.includes(recipient)).map(item => item.text);
+            const greeting = recipient ? `${recipient} 선생님, 안녕하세요.` : '선생님들, 안녕하세요.';
+            textarea.value = lines.length
+                ? [`${greeting} 수업 변경 사항을 안내드립니다.`, ...lines, '변경된 수업 일정을 확인해 주세요. 감사합니다.'].join('\n\n')
+                : '';
+            document.getElementById('btn-copy-plan-notice').disabled = !textarea.value;
+            document.getElementById('plan-notice-status').textContent = '';
+        }
+
+        function refreshOpenPlanNotice() {
+            if (document.getElementById('plan-notice').open) updatePlanNotice();
+        }
+
+        async function copyPlanNotice() {
+            updatePlanNotice();
+            const textarea = document.getElementById('plan-notice-text');
+            const status = document.getElementById('plan-notice-status');
+            if (!textarea.value) return;
+            try {
+                await navigator.clipboard.writeText(textarea.value);
+                status.textContent = '메시지를 복사했습니다.';
+            } catch {
+                textarea.select();
+                status.textContent = '선택한 메시지를 Ctrl+C 또는 ⌘C로 복사해 주세요.';
+            }
         }
 
         function planExportFileDate() {
@@ -4052,6 +4148,7 @@
             if (!restorePersistedPlanDraft()) renderPlanSheet();
             DOM.planModal.classList.add('open');
             document.body.classList.add('plan-open');
+            refreshOpenPlanNotice();
             requestAnimationFrame(alignApprovalToTitle);
         }
         function closePlanModal() {
