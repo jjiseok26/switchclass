@@ -2321,6 +2321,24 @@
             layout: 'one'
         };
 
+        function normalizeCompactClassNotation(value) {
+            return String(value ?? '').replace(
+                /(^|[^\d])([1-9])(\d{2})(?=$|[^\d])/g,
+                (full, prefix, gradeText, roomText) => {
+                    const room = Number(roomText);
+                    return room > 0 ? `${prefix}${Number(gradeText)}-${room}` : full;
+                }
+            );
+        }
+
+        function normalizeTimetableClassCells(rows) {
+            if (!Array.isArray(rows)) return [];
+            return rows.map(row => Array.isArray(row)
+                ? row.map((cell, index) => index === 0 ? String(cell ?? '') : normalizeCompactClassNotation(cell))
+                : []
+            );
+        }
+
         function extractClassRefs(textValue) {
             const text = String(textValue || '');
             const found = new Map();
@@ -3004,7 +3022,7 @@
                 if (!payload || !Array.isArray(payload.timetableData) || !Array.isArray(payload.headers) || payload.timetableData.length === 0) return false;
 
                 state.headers = payload.headers;
-                state.timetableData = payload.timetableData;
+                state.timetableData = normalizeTimetableClassCells(payload.timetableData);
                 state._lastFileName = payload.fileName;
                 state.teacherNameOverrides = Array.isArray(payload.teacherNameOverrides)
                     ? payload.teacherNameOverrides.map(cleanTeacherDisplayName)
@@ -3054,8 +3072,8 @@
         function extractClassNum(text) {
             let match = text.match(/\d{1,2}-\d{1,2}/);
             if (match) return match[0];
-            match = text.match(/\d{3}/);
-            if (match) return match[0];
+            match = text.match(/(^|[^\d])([1-9])(\d{2})(?=$|[^\d])/);
+            if (match && Number(match[3]) > 0) return `${Number(match[2])}-${Number(match[3])}`;
             return text.split('\n')[0].trim();
         }
 
@@ -4013,9 +4031,11 @@
             select.replaceChildren(new Option('전체 안내', ''), ...teachers.map(name => new Option(name, name)));
             select.value = recipient;
             const lines = notices.filter(item => !recipient || item.teachers.includes(recipient)).map(item => item.text);
-            const greeting = recipient ? `${recipient} 선생님, 안녕하세요.` : '선생님들, 안녕하세요.';
+            const greeting = recipient
+                ? `${recipient} 선생님 안녕하세요. 수업 변경 감사드립니다.`
+                : '선생님 안녕하세요. 수업 변경 감사드립니다.';
             textarea.value = lines.length
-                ? [`${greeting} 수업 변경 사항을 안내드립니다.`, ...lines, '변경된 수업 일정을 확인해 주세요. 감사합니다.'].join('\n\n')
+                ? [greeting, ...lines, '변경된 수업 일정을 확인해 주세요. 감사합니다.'].join('\n\n')
                 : '';
             document.getElementById('btn-copy-plan-notice').disabled = !textarea.value;
             document.getElementById('plan-notice-status').textContent = '';
@@ -4960,7 +4980,10 @@
                     .replace(/[ \t]+\n/g, "\n")
                     .replace(/[ \t]{2,}/g, " ")
                     .trim();
-                let fRow = validCols.map(idx => String(row[idx] || "").trim());
+                let fRow = validCols.map((idx, columnIndex) => {
+                    const value = String(row[idx] || "").trim();
+                    return columnIndex === 0 ? value : normalizeCompactClassNotation(value);
+                });
                 if (tName === "" && !fRow.slice(1).some(c => c !== "")) continue;
                 if (tName !== "" && !tName.includes("비고")) {
                     if (currRow) {
