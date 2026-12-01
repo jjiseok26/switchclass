@@ -426,6 +426,27 @@
             .personal-toolbar input[type="text"] { width: 140px; }
         }
 
+        #plan-class-printout { display: none; }
+        @media print {
+            body.printing-plan-classes > :not(#plan-class-printout) { display: none !important; }
+            body.printing-plan-classes > #plan-class-printout { display: block !important; }
+            .plan-class-poster { padding: 18mm 16mm; color: #202124; }
+            .plan-class-poster + .plan-class-poster { break-before: page; }
+            .plan-class-poster h1 { margin: 0 0 4mm; font-size: 25pt; font-weight: 900; }
+            .plan-class-poster p { font-size: 12pt; margin: 0 0 8mm; }
+            .plan-class-poster table { width: 100%; }
+            .plan-class-poster tr { break-inside: avoid; }
+            .plan-class-poster :is(th, td) {
+                position: static;
+                padding: 4mm 2mm;
+                font-size: 13pt;
+                border-color: #656d76;
+                overflow-wrap: anywhere;
+                word-break: normal;
+            }
+            .plan-class-poster th { color: #202124; }
+        }
+
         /* 인쇄: 계획서와 개인 시간표를 각각 독립적으로 출력 */
         @media print {
             @page { size: A4 portrait; margin: 0; }
@@ -990,6 +1011,15 @@
                     <span id="plan-notice-status" role="status"></span>
                 </div>
                 <textarea id="plan-notice-text" aria-label="수업 변경 안내 메시지" readonly rows="5" class="mt-2 block w-full rounded border border-google-border p-2" placeholder="계획서에 수업 교체나 보강 내용을 입력해 주세요."></textarea>
+            </details>
+            <details id="plan-class-posters" class="no-print border-b border-google-border bg-white px-4 py-2 text-xs">
+                <summary class="cursor-pointer font-bold text-google-blue">학급 게시용 A4 인쇄</summary>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <label for="plan-poster-class">출력할 학급</label>
+                    <select id="plan-poster-class" class="rounded border border-google-border px-2 py-1"></select>
+                    <button id="btn-print-class-posters" type="button" class="rounded-full bg-google-blue px-3 py-1.5 font-medium text-white disabled:opacity-50">인쇄 / PDF 저장</button>
+                    <span id="plan-poster-status" role="status"></span>
+                </div>
             </details>
             <div class="sheet-scroll">
                 <div id="plan-sheet"></div>
@@ -3047,7 +3077,11 @@
             });
             document.getElementById('plan-notice-recipient').addEventListener('change', updatePlanNotice);
             document.getElementById('btn-copy-plan-notice').addEventListener('click', copyPlanNotice);
-            DOM.planSheet.addEventListener('input', () => refreshOpenPlanNotice());
+            document.getElementById('plan-class-posters').addEventListener('toggle', event => {
+                if (event.currentTarget.open) updatePlanPosterOptions();
+            });
+            document.getElementById('btn-print-class-posters').addEventListener('click', printPlanClassPosters);
+            DOM.planSheet.addEventListener('input', refreshPlanPanels);
             document.getElementById('btn-close-plan').addEventListener('click', closePlanModal);
             document.getElementById('plan-backdrop').addEventListener('click', closePlanModal);
             document.getElementById('btn-excel-plan').addEventListener('click', downloadPlanExcel);
@@ -3060,6 +3094,7 @@
                 requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
             });
             window.addEventListener('beforeprint', () => {
+                if (document.body.classList.contains('printing-plan-classes')) return;
                 if (document.body.classList.contains('printing-class')) {
                     renderClassPreview();
                     return;
@@ -3074,6 +3109,7 @@
                 }
             });
             window.addEventListener('afterprint', () => {
+                document.body.classList.remove('printing-plan-classes');
                 if (document.body.classList.contains('printing-personal')) {
                     document.body.classList.remove('printing-personal');
                 }
@@ -3091,7 +3127,7 @@
             });
             DOM.planBaseDate.addEventListener('change', () => {
                 updateAutoDates();
-                refreshOpenPlanNotice();
+                refreshPlanPanels();
                 scheduleAppStateSave();
             });
             DOM.planReason.addEventListener('change', () => {
@@ -3351,7 +3387,7 @@
                 saveAppState({ captureDraft: false });
             }
             renderPlanSheet(); // 인덱스 재계산을 위해 다시 그림
-            refreshOpenPlanNotice();
+            refreshPlanPanels();
             scheduleAppStateSave();
         }
 
@@ -3364,7 +3400,7 @@
             invalidatePlanDraft();
             renderPlanSheet();
             if (!saveAppState()) window.alert('계획서를 비웠지만 브라우저에 저장하지 못했습니다.');
-            refreshOpenPlanNotice();
+            refreshPlanPanels();
         }
         // ---------- 결재란 (고정 크기, 칸 추가/삭제 가능) ----------
         state.approvalCols = ['계', '교감'];
@@ -3583,8 +3619,63 @@
             document.getElementById('plan-notice-status').textContent = '';
         }
 
-        function refreshOpenPlanNotice() {
+        function refreshPlanPanels() {
             if (document.getElementById('plan-notice').open) updatePlanNotice();
+            if (document.getElementById('plan-class-posters').open) updatePlanPosterOptions();
+        }
+
+        function groupPlanSwapsByClass() {
+            const groups = new Map();
+            let missing = 0;
+            for (const [date, period, room, subject, , swapDate, swapPeriod, swapSubject, swapTeacher] of currentPlanExportData().bodyRows) {
+                if (!(swapDate || swapPeriod || swapSubject || swapTeacher)) continue;
+                const classes = extractClassRefs(room);
+                if (!classes.length) missing++;
+                for (const group of classes) {
+                    if (!groups.has(group.key)) groups.set(group.key, { ...group, lessons: [] });
+                    groups.get(group.key).lessons.push(
+                        { subject, date, period, nextDate: swapDate, nextPeriod: swapPeriod },
+                        { subject: swapSubject, date: swapDate, period: swapPeriod, nextDate: date, nextPeriod: period }
+                    );
+                }
+            }
+            return { groups: [...groups.values()].sort((a, b) => a.grade - b.grade || a.room - b.room), missing };
+        }
+
+        function updatePlanPosterOptions() {
+            const select = document.getElementById('plan-poster-class');
+            const status = document.getElementById('plan-poster-status');
+            const { groups, missing } = groupPlanSwapsByClass();
+            const selected = groups.some(group => group.key === select.value) ? select.value : '';
+            select.replaceChildren(new Option('전체 학급', ''), ...groups.map(group =>
+                new Option(`${group.grade}학년 ${group.room}반`, group.key)));
+            select.value = selected;
+            document.getElementById('btn-print-class-posters').disabled = groups.length === 0;
+            status.textContent = missing ? `학급을 확인할 수 없는 교체 내역 ${missing}건은 출력에서 제외됩니다.`
+                : groups.length ? '' : '계획서에 출력할 수업 교체 내역이 없습니다.';
+            return groups.filter(group => !selected || group.key === selected);
+        }
+
+        function printPlanClassPosters() {
+            const groups = updatePlanPosterOptions();
+            if (!groups.length) return;
+            const time = (date, period) => [date, /^\d+$/.test(period) ? `${period}교시` : period].filter(Boolean).join(' ');
+            const printout = document.getElementById('plan-class-printout');
+            printout.innerHTML = groups.map(group => `
+                <section class="plan-class-poster">
+                    <h1>${group.grade}학년 ${group.room}반 수업 교체 안내</h1>
+                    <p>아래 변경 일정을 확인하고 해당 수업을 준비해 주세요.</p>
+                    <table>
+                        <thead><tr><th scope="col">과목</th><th scope="col">기존 수업 시간</th><th scope="col">변경된 수업 시간</th></tr></thead>
+                        <tbody>${group.lessons.map(lesson => `<tr>
+                            <td>${esc(lesson.subject || '—')}</td>
+                            <td>${esc(time(lesson.date, lesson.period) || '—')}</td>
+                            <td>${esc(time(lesson.nextDate, lesson.nextPeriod) || '—')}</td>
+                        </tr>`).join('')}</tbody>
+                    </table>
+                </section>`).join('');
+            document.body.classList.add('printing-plan-classes');
+            requestAnimationFrame(() => window.print());
         }
 
         async function copyPlanNotice() {
@@ -4148,7 +4239,7 @@
             if (!restorePersistedPlanDraft()) renderPlanSheet();
             DOM.planModal.classList.add('open');
             document.body.classList.add('plan-open');
-            refreshOpenPlanNotice();
+            refreshPlanPanels();
             requestAnimationFrame(alignApprovalToTitle);
         }
         function closePlanModal() {
@@ -5413,5 +5504,6 @@
             }
         }
     </script>
+    <div id="plan-class-printout"></div>
 </body>
 </html>
