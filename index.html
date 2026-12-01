@@ -797,6 +797,81 @@
             }
         }
 
+/* ================== 사용 매뉴얼 ================== */
+        #manual-modal { position: fixed; inset: 0; z-index: 140; display: none; }
+        #manual-modal.open { display: flex; }
+        .manual-modal-body {
+            position: relative; margin: auto; width: min(96vw, 1180px); height: min(92vh, 860px);
+            display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.28);
+        }
+        .manual-toolbar {
+            display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #dadce0;
+            background: #fff; flex: 0 0 auto;
+        }
+        .manual-toolbar-title { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 900; white-space: nowrap; }
+        .manual-search-wrap { position: relative; flex: 1 1 320px; max-width: 560px; margin-left: auto; }
+        .manual-search-wrap .material-symbols-outlined { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #5f6368; font-size: 18px; }
+        #manual-search {
+            width: 100%; height: 34px; padding: 5px 34px 5px 34px; border: 1px solid #dadce0; border-radius: 18px;
+            font: inherit; font-size: 12px; color: #202124; background: #f8f9fa;
+        }
+        #manual-search:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.14); background: #fff; }
+        #btn-clear-manual-search { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 25px; height: 25px; border: 0; border-radius: 50%; background: transparent; color: #5f6368; cursor: pointer; }
+        #btn-clear-manual-search:hover { background: #e8eaed; }
+        .manual-content-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 0; flex: 1 1 auto; }
+        .manual-nav { overflow: auto; padding: 12px 10px; background: #f8f9fa; border-right: 1px solid #dadce0; }
+        .manual-nav-title { padding: 3px 8px 8px; font-size: 10px; font-weight: 900; color: #5f6368; letter-spacing: .08em; }
+        .manual-nav button {
+            display: flex; align-items: center; gap: 7px; width: 100%; border: 0; background: transparent; color: #3c4043;
+            text-align: left; padding: 7px 9px; margin: 1px 0; border-radius: 7px; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+        }
+        .manual-nav button:hover, .manual-nav button.active { background: #e8f0fe; color: #1967d2; }
+        .manual-nav button .material-symbols-outlined { font-size: 16px; flex: 0 0 auto; }
+        .manual-scroll { overflow: auto; padding: 18px 22px 32px; scroll-behavior: smooth; background: #fff; }
+        .manual-hero { border: 1px solid #d2e3fc; background: #f8fbff; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+        .manual-hero h2 { margin: 0 0 5px; font-size: 17px; font-weight: 900; color: #174ea6; }
+        .manual-hero p { margin: 0; color: #5f6368; font-size: 12px; line-height: 1.65; }
+        .manual-section { scroll-margin-top: 12px; margin: 0 0 22px; padding-bottom: 19px; border-bottom: 1px solid #eef0f2; }
+        .manual-section:last-child { border-bottom: 0; }
+        .manual-section h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 15px; font-weight: 900; color: #202124; }
+        .manual-section h3 .material-symbols-outlined { color: #1a73e8; font-size: 19px; }
+        .manual-section h4 { margin: 12px 0 5px; font-size: 12px; font-weight: 900; color: #3c4043; }
+        .manual-section p, .manual-section li { font-size: 11.5px; line-height: 1.7; color: #3c4043; }
+        .manual-section p { margin: 5px 0; }
+        .manual-section ol, .manual-section ul { margin: 6px 0 7px 20px; padding: 0; }
+        .manual-section li { margin: 3px 0; }
+        .manual-step { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 8px; align-items: start; margin: 8px 0; }
+        .manual-step-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e8f0fe; color: #1967d2; font-size: 11px; font-weight: 900; }
+        .manual-step-body { min-width: 0; padding-top: 2px; font-size: 11.5px; line-height: 1.65; color: #3c4043; }
+        .manual-callout { margin: 9px 0; padding: 9px 11px; border-radius: 8px; background: #f8f9fa; border-left: 3px solid #5f6368; font-size: 11px; line-height: 1.65; color: #3c4043; }
+        .manual-callout.tip { background: #e6f4ea; border-left-color: #1e8e3e; color: #137333; }
+        .manual-callout.warn { background: #fef7e0; border-left-color: #f9ab00; color: #8a4b00; }
+        .manual-callout.danger { background: #fce8e6; border-left-color: #d93025; color: #b3261e; }
+        .manual-key { display: inline-block; padding: 1px 5px; border: 1px solid #dadce0; border-bottom-width: 2px; border-radius: 4px; background: #fff; font-size: 10px; font-weight: 700; color: #3c4043; }
+        .manual-chip { display: inline-flex; align-items: center; gap: 4px; margin: 2px 3px 2px 0; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; border: 1px solid transparent; }
+        .manual-chip.blue { background: #e8f0fe; color: #1967d2; border-color: #aecbfa; }
+        .manual-chip.green { background: #e6f4ea; color: #137333; border-color: #a8dab5; }
+        .manual-chip.orange { background: #fef7e0; color: #b06000; border-color: #fde293; }
+        .manual-chip.purple { background: #f3e8fd; color: #8430ce; border-color: #d7aefb; }
+        .manual-chip.gray { background: #f1f3f4; color: #5f6368; border-color: #dadce0; }
+        .manual-table { width: 100%; border-collapse: collapse; margin: 8px 0; table-layout: auto; }
+        .manual-table th, .manual-table td { position: static !important; min-width: 0 !important; cursor: default !important; border: 1px solid #dadce0 !important; padding: 6px 7px !important; background: #fff !important; color: #3c4043 !important; font-size: 10.5px !important; text-align: left !important; vertical-align: top !important; box-shadow: none !important; }
+        .manual-table th { background: #f8f9fa !important; font-weight: 900 !important; color: #202124 !important; }
+        .manual-no-result { display: none; padding: 26px; text-align: center; color: #5f6368; font-size: 12px; }
+        .manual-footer-note { margin-top: 8px; padding-top: 12px; border-top: 1px solid #dadce0; font-size: 10.5px; color: #80868b; text-align: center; }
+        body.manual-open { overflow: hidden; }
+        @media (max-width: 760px) {
+            .manual-modal-body { width: 98vw; height: 94vh; border-radius: 8px; }
+            .manual-toolbar { flex-wrap: wrap; gap: 7px; }
+            .manual-search-wrap { order: 3; max-width: none; flex-basis: 100%; }
+            .manual-content-wrap { grid-template-columns: 1fr; }
+            .manual-nav { display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid #dadce0; padding: 7px; }
+            .manual-nav-title { display: none; }
+            .manual-nav button { width: auto; min-width: max-content; padding: 6px 8px; margin: 0; }
+            .manual-scroll { padding: 14px 13px 28px; }
+        }
+
     </style>
 </head>
 <body class="font-sans antialiased text-google-text text-[13px]">
@@ -811,7 +886,9 @@
         </div>
         
         <div class="header-actions flex items-center gap-2">
-            <a href="manual.html" target="_blank" rel="noopener" class="no-print flex items-center gap-1 bg-white text-google-blue border border-google-border hover:bg-blue-50 font-medium px-3 py-1.5 rounded-full shadow-sm transition-all text-xs" title="상세 이용 매뉴얼 (새 탭)"><span class="material-symbols-outlined text-[16px]">help</span> 이용 매뉴얼</a>
+            <button id="btn-manual" class="flex items-center gap-1 bg-white text-[#3c4043] border border-google-border hover:bg-google-bg font-medium px-3 py-1.5 rounded-full shadow-sm transition-all text-xs" title="시간표 교체 검색기 상세 사용 매뉴얼을 엽니다">
+                <span class="material-symbols-outlined text-[16px]">help</span> <span class="hidden sm:inline">사용 매뉴얼</span><span class="sm:hidden">도움말</span>
+            </button>
             <div id="result-msg" class="font-medium text-[13px] text-google-textSecondary hidden lg:block mr-2">
                 시간표 파일(.xlsx)을 업로드해주세요.
             </div>
@@ -959,6 +1036,228 @@
     </main>
 
     <div class="copyright-badge no-print" aria-label="저작권 표시">© 2026 jiseok</div>
+
+<!-- ================== 상세 사용 매뉴얼 모달 ================== -->
+    <div id="manual-modal" aria-hidden="true">
+        <div class="modal-backdrop" id="manual-backdrop"></div>
+        <div class="manual-modal-body" role="dialog" aria-modal="true" aria-labelledby="manual-title">
+            <div class="manual-toolbar no-print">
+                <div class="manual-toolbar-title" id="manual-title">
+                    <span class="material-symbols-outlined text-google-blue">menu_book</span>
+                    시간표 교체 검색기 상세 사용 매뉴얼
+                </div>
+                <div class="manual-search-wrap">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="search" id="manual-search" placeholder="기능명을 검색하세요. 예: 가상 이동, 공강, HWPX" autocomplete="off" aria-label="사용 매뉴얼 검색">
+                    <button type="button" id="btn-clear-manual-search" title="검색어 지우기" aria-label="검색어 지우기"><span class="material-symbols-outlined text-[15px]">close</span></button>
+                </div>
+                <button type="button" id="btn-close-manual" class="flex items-center gap-1 bg-white text-google-textSecondary border border-google-border hover:bg-google-bg font-medium px-3 py-1.5 rounded-full text-xs">
+                    <span class="material-symbols-outlined text-[15px]">close</span> 닫기
+                </button>
+            </div>
+            <div class="manual-content-wrap">
+                <nav class="manual-nav no-print" id="manual-nav" aria-label="사용 매뉴얼 목차">
+                    <div class="manual-nav-title">목차</div>
+                    <button type="button" data-manual-target="manual-start"><span class="material-symbols-outlined">rocket_launch</span>빠른 시작</button>
+                    <button type="button" data-manual-target="manual-screen"><span class="material-symbols-outlined">dashboard</span>화면·색상</button>
+                    <button type="button" data-manual-target="manual-search-teacher"><span class="material-symbols-outlined">person_search</span>교사 찾기</button>
+                    <button type="button" data-manual-target="manual-swap"><span class="material-symbols-outlined">swap_horiz</span>수업 교체</button>
+                    <button type="button" data-manual-target="manual-multi"><span class="material-symbols-outlined">route</span>다중 교체</button>
+                    <button type="button" data-manual-target="manual-virtual"><span class="material-symbols-outlined">science</span>가상 이동</button>
+                    <button type="button" data-manual-target="manual-lock"><span class="material-symbols-outlined">lock</span>교체불가 고정</button>
+                    <button type="button" data-manual-target="manual-personal"><span class="material-symbols-outlined">person</span>개인 시간표</button>
+                    <button type="button" data-manual-target="manual-class"><span class="material-symbols-outlined">groups</span>반별 시간표</button>
+                    <button type="button" data-manual-target="manual-plan"><span class="material-symbols-outlined">description</span>결보강계획서</button>
+                    <button type="button" data-manual-target="manual-files"><span class="material-symbols-outlined">folder_open</span>파일·저장</button>
+                    <button type="button" data-manual-target="manual-trouble"><span class="material-symbols-outlined">build</span>문제 해결</button>
+                </nav>
+                <div class="manual-scroll" id="manual-scroll" tabindex="0">
+                    <div class="manual-hero" data-manual-searchable>
+                        <h2>처음 사용하셔도 이 순서대로 하면 됩니다.</h2>
+                        <p>① 시간표 엑셀 업로드 → ② 교사 수업 선택 → ③ 초록색 직접 교체 또는 주황색 다중 교체 확인 → ④ 필요하면 가상 이동으로 시뮬레이션 → ⑤ 확정된 교체를 결보강계획서에 담기 → ⑥ 인쇄·엑셀·HWPX로 저장</p>
+                    </div>
+
+                    <section class="manual-section" id="manual-start" data-manual-searchable data-manual-keywords="빠른 시작 처음 업로드 양식 엑셀 파일 열기">
+                        <h3><span class="material-symbols-outlined">rocket_launch</span>1. 빠른 시작</h3>
+                        <div class="manual-step"><div class="manual-step-num">1</div><div class="manual-step-body"><b>시간표 준비</b><br>기존 학교 시간표 엑셀을 사용하거나 상단의 <b>양식 다운로드</b>를 눌러 입력 양식을 받습니다. 교사명은 첫 열, 수업은 각 요일·교시 칸에 입력합니다.</div></div>
+                        <div class="manual-step"><div class="manual-step-num">2</div><div class="manual-step-body"><b>파일 열기</b><br>상단 오른쪽의 <b>파일 열기</b>를 눌러 .xlsx 또는 .xls 시간표를 선택합니다. 정상 인식되면 교사별 전체 시간표가 나타납니다.</div></div>
+                        <div class="manual-step"><div class="manual-step-num">3</div><div class="manual-step-body"><b>교체할 수업 선택</b><br>교사 행에서 수업이 있는 칸을 클릭합니다. 같은 칸을 한 번 더 클릭하면 선택이 취소됩니다.</div></div>
+                        <div class="manual-step"><div class="manual-step-num">4</div><div class="manual-step-body"><b>교체 후보 확인</b><br>초록색은 바로 교체 가능한 수업, 주황색은 여러 교사를 거치는 다중 교체 후보입니다.</div></div>
+                        <div class="manual-step"><div class="manual-step-num">5</div><div class="manual-step-body"><b>확정 또는 가상 검토</b><br><b>계획서에 담기</b>로 바로 확정하거나 <b>가상 이동</b>으로 임시 적용한 뒤 다른 교체까지 이어서 검토할 수 있습니다.</div></div>
+                        <div class="manual-callout tip">처음에는 원본 시간표를 그대로 보존한 채 <b>가상 이동</b>으로 여러 경우를 시험해 보는 방법을 권장합니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-screen" data-manual-searchable data-manual-keywords="색상 초록 주황 파랑 보라 교체불가 가상 표 화면">
+                        <h3><span class="material-symbols-outlined">dashboard</span>2. 화면과 색상 읽기</h3>
+                        <p>시간표의 색상은 교체 가능 여부와 현재 상태를 빠르게 구분하기 위한 표시입니다.</p>
+                        <table class="manual-table">
+                            <thead><tr><th>표시</th><th>의미</th><th>동작</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="manual-chip blue">파랑</span></td><td>현재 선택한 수업</td><td>같은 칸을 다시 누르면 선택 취소</td></tr>
+                                <tr><td><span class="manual-chip green">초록</span></td><td>직접 교체 가능</td><td>클릭하여 교체 대상 선택</td></tr>
+                                <tr><td><span class="manual-chip orange">주황</span></td><td>다중 교체 가능 후보</td><td>클릭하면 자동으로 다중 교체 탐색</td></tr>
+                                <tr><td><span class="manual-chip purple">가상</span></td><td>가상 이동이 적용된 시간</td><td>새 가상 시간표를 기준으로 다음 교체 탐색</td></tr>
+                                <tr><td><span class="manual-chip gray">교체불가</span></td><td>교체에 사용하지 않도록 고정한 시간</td><td>직접·다중·보강·가상 후보에서 제외</td></tr>
+                            </tbody>
+                        </table>
+                        <p>초록색 화살표는 교체되는 수업의 이동 방향을 보여줍니다. 화살표 머리는 가독성을 위해 반투명하게 표시됩니다.</p>
+                    </section>
+
+                    <section class="manual-section" id="manual-search-teacher" data-manual-searchable data-manual-keywords="이름 검색 선생님 찾기 첫줄 고정 X 검색어">
+                        <h3><span class="material-symbols-outlined">person_search</span>3. 선생님 이름으로 찾기</h3>
+                        <ol>
+                            <li><b>선생님 찾기</b> 입력칸에 이름을 입력합니다.</li>
+                            <li><b>찾기</b>를 누르거나 <span class="manual-key">Enter</span>를 누릅니다.</li>
+                            <li>찾은 교사는 시간표의 첫 줄에 고정되어 교체 후보를 확인하기 쉽습니다.</li>
+                            <li>동일 검색 결과가 여러 명이면 <b>다음</b> 버튼으로 이동할 수 있습니다.</li>
+                        </ol>
+                        <div class="manual-callout">검색 이름은 교체 탐색, 가상 이동, 선택 초기화 후에도 유지됩니다. <b>X 버튼을 눌렀을 때만</b> 검색어와 첫 줄 고정이 해제됩니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-swap" data-manual-searchable data-manual-keywords="직접 교체 초록색 계획서 담기 수업 선택 취소">
+                        <h3><span class="material-symbols-outlined">swap_horiz</span>4. 직접 수업 교체</h3>
+                        <div class="manual-step"><div class="manual-step-num">1</div><div class="manual-step-body">결강 예정 교사의 <b>옮기려는 수업</b>을 클릭합니다.</div></div>
+                        <div class="manual-step"><div class="manual-step-num">2</div><div class="manual-step-body">초록색으로 표시된 수업 중 원하는 칸을 클릭합니다. 같은 반 수업 관계와 교사 공강 여부를 기준으로 교체 가능 시간을 계산합니다.</div></div>
+                        <div class="manual-step"><div class="manual-step-num">3</div><div class="manual-step-body">교체 결과와 화살표를 확인한 뒤 <b>계획서에 담기 (교체)</b>를 누릅니다.</div></div>
+                        <div class="manual-step"><div class="manual-step-num">4</div><div class="manual-step-body">계획서에 담긴 뒤 선택 상태는 자동으로 초기화되어 다음 수업을 바로 찾을 수 있습니다.</div></div>
+                        <div class="manual-callout warn">수업 칸을 처음 선택한 뒤 마음이 바뀌면 <b>같은 칸을 한 번 더 클릭</b>하면 선택이 취소됩니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-multi" data-manual-searchable data-manual-keywords="다중 교체 주황색 자동 탐색 연쇄 같은 반 경로">
+                        <h3><span class="material-symbols-outlined">route</span>5. 다중 교체 탐색</h3>
+                        <p>한 번의 직접 교체로 해결되지 않을 때 여러 교사의 수업을 순차적으로 이동하는 경로를 찾습니다.</p>
+                        <ol>
+                            <li>수업을 선택하면 <b>주황색</b>으로 다중 교체가 가능한 같은 반 수업이 표시됩니다.</li>
+                            <li>주황색 칸을 클릭하면 별도의 버튼을 누르지 않아도 <b>다중 교체 탐색이 자동 실행</b>됩니다.</li>
+                            <li>탐색된 경로는 색상과 화살표로 표시됩니다.</li>
+                            <li>결과가 적절하면 계획서에 담거나 가상 이동으로 먼저 시험합니다.</li>
+                        </ol>
+                        <div class="manual-callout tip">다중 교체는 <b>같은 반 수업끼리 연쇄</b>되도록 계산합니다. 다른 반 수업이 잘못 경유하지 않도록 제한되어 있습니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-virtual" data-manual-searchable data-manual-keywords="가상 이동 시뮬레이션 되돌리기 전체 원상복구 계획서 가상 표시">
+                        <h3><span class="material-symbols-outlined">science</span>6. 가상 이동으로 여러 교체 시험하기</h3>
+                        <p>원본 시간표를 바로 확정하지 않고 임시 시간표를 만든 뒤 그 상태에서 다음 교체를 계속 검토하는 기능입니다.</p>
+                        <ol>
+                            <li>직접 또는 다중 교체 결과를 만든 후 <b>가상 이동</b>을 누릅니다.</li>
+                            <li>가상 이동된 새 수업은 <b>[가상]</b> 표시와 함께 보입니다.</li>
+                            <li>이제 변경된 시간표를 기준으로 다른 수업을 선택해 추가 교체를 탐색합니다.</li>
+                            <li><b>마지막 이동 취소</b>로 한 단계 되돌리거나 <b>전체 원상복구</b>로 처음 상태로 돌아갈 수 있습니다.</li>
+                            <li>최종 시나리오가 결정되면 <b>가상 이동 전체 계획서에 담기</b>를 눌러 모든 가상 교체를 한 번에 계획서에 추가합니다.</li>
+                        </ol>
+                        <div class="manual-callout">가상 이동은 원본 시간표를 덮어쓰지 않습니다. 가상 이동 이력도 브라우저 로컬 저장소에 저장되어 같은 환경에서 다시 접속하면 복원됩니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-lock" data-manual-searchable data-manual-keywords="교체불가 고정 스포츠 과목 고정 공강 잠금 제외">
+                        <h3><span class="material-symbols-outlined">lock</span>7. 교체하면 안 되는 시간 고정하기</h3>
+                        <h4>특정 교사·시간만 고정</h4>
+                        <ol>
+                            <li>상단의 <b>교체불가 고정</b> 버튼을 누릅니다.</li>
+                            <li>고정하려는 교사의 시간 칸을 클릭합니다. 수업이 있는 칸뿐 아니라 공강도 고정할 수 있습니다.</li>
+                            <li>고정된 칸에는 <b>교체불가</b> 표시가 나타납니다.</li>
+                            <li>같은 칸을 다시 클릭하면 고정이 해제됩니다.</li>
+                        </ol>
+                        <h4>스포츠처럼 특정 과목 전체 고정</h4>
+                        <ol>
+                            <li>상단의 <b>과목 고정</b>을 누릅니다.</li>
+                            <li>과목 목록에서 예를 들어 <b>스포츠</b>를 선택합니다.</li>
+                            <li><b>선택 과목 전체 고정</b>을 누르면 해당 과목의 모든 시간이 교체 후보에서 제외됩니다.</li>
+                            <li>다시 사용하려면 <b>선택 과목 전체 해제</b>를 누릅니다.</li>
+                        </ol>
+                        <div class="manual-callout warn">교체불가 시간은 직접 교체, 다중 교체, 보강 후보, 가상 이동 경로에서 모두 제외됩니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-personal" data-manual-searchable data-manual-keywords="개인 시간표 공강 1매 6매 7cm 엑셀 인쇄 교사 선택">
+                        <h3><span class="material-symbols-outlined">person</span>8. 개인 시간표 · 공강 찾기</h3>
+                        <ol>
+                            <li>상단 <b>개인 시간표</b>를 누릅니다.</li>
+                            <li>출력하려는 교사를 체크합니다. 여러 명을 동시에 선택할 수 있습니다.</li>
+                            <li>선택한 교사가 1명이면 해당 교사의 공강, 2명 이상이면 <b>모두가 동시에 비어 있는 공통 공강</b>이 표시됩니다.</li>
+                            <li><b>1장에 1개</b> 또는 <b>1장에 6개</b> 배치를 선택합니다.</li>
+                            <li>인쇄/PDF 저장 또는 <b>엑셀 다운로드</b>를 이용합니다.</li>
+                        </ol>
+                        <p>6매 출력은 약 <b>7cm × 7cm</b> 크기의 시간표를 A4 한 장에 2열 × 3행으로 배치합니다.</p>
+                        <table class="manual-table"><thead><tr><th>6매 모드 선택 인원</th><th>한 장의 배치</th></tr></thead><tbody><tr><td>1명</td><td>같은 교사 6매</td></tr><tr><td>2명</td><td>각 교사 3매</td></tr><tr><td>3명</td><td>각 교사 2매</td></tr><tr><td>4~6명</td><td>6칸에 가능한 한 균등 배치</td></tr></tbody></table>
+                        <div class="manual-callout tip">종이에서 7cm 크기를 정확히 맞추려면 브라우저 인쇄 설정의 배율을 <b>100%</b>로 두는 것이 좋습니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-class" data-manual-searchable data-manual-keywords="반별 시간표 학년 반 창체 과목 교사 1매 6매 엑셀">
+                        <h3><span class="material-symbols-outlined">groups</span>9. 반별 시간표</h3>
+                        <ol>
+                            <li>상단 <b>반별 시간표</b>를 누릅니다.</li>
+                            <li>학년을 선택한 뒤 반을 선택합니다.</li>
+                            <li>교사 시간표에 있는 학년-반 정보를 모아 해당 반 시간표를 자동 생성합니다.</li>
+                            <li>각 칸은 <b>과목명</b>을 첫 줄, <b>교사명</b>을 다음 줄에 표시합니다.</li>
+                            <li>1매 또는 6매 인쇄와 엑셀 다운로드를 지원합니다.</li>
+                        </ol>
+                        <p>같은 시간에 같은 과목을 여러 교사가 담당하면 과목명은 한 번만 표시하고 담당 교사명만 함께 표시합니다. 창체처럼 셀에 반 정보가 생략된 경우에도 담임·동일 교사의 다른 정보 등을 이용해 가능한 범위에서 반을 연결합니다.</p>
+                    </section>
+
+                    <section class="manual-section" id="manual-plan" data-manual-searchable data-manual-keywords="결보강 계획서 결재란 사유 관련공문 엑셀 HWPX 한글 인쇄 PDF">
+                        <h3><span class="material-symbols-outlined">description</span>10. 결보강계획서 작성 · 다운로드</h3>
+                        <h4>계획서에 수업 담기</h4>
+                        <p>교체 결과가 확정되면 <b>계획서에 담기</b>를 누릅니다. 여러 가상 이동을 한 경우에는 <b>가상 이동 전체 계획서에 담기</b>를 이용할 수 있습니다.</p>
+                        <h4>계획서 편집</h4>
+                        <ul>
+                            <li><b>결강일(기준)</b>을 선택하면 요일별 날짜가 자동 계산됩니다.</li>
+                            <li><b>사유</b>와 <b>관련공문</b>을 입력합니다.</li>
+                            <li>용지 안의 내용은 직접 클릭하여 수정할 수 있습니다.</li>
+                            <li>결재란은 ＋/－ 버튼으로 칸을 추가·삭제하고 직위명도 직접 수정할 수 있습니다.</li>
+                            <li>필요하면 <b>빈 행</b>을 추가하거나 개별 행을 삭제합니다.</li>
+                        </ul>
+                        <h4>출력 방식</h4>
+                        <table class="manual-table"><thead><tr><th>버튼</th><th>용도</th></tr></thead><tbody>
+                            <tr><td>인쇄 / PDF 저장</td><td>현재 계획서 미리보기 형태로 A4 인쇄 또는 PDF 저장</td></tr>
+                            <tr><td>엑셀 다운로드</td><td>계획서 내용을 엑셀 서식으로 저장</td></tr>
+                            <tr><td>한글 문서(.hwpx)</td><td>내장된 실제 결보강계획서 HWPX 템플릿의 표와 서식을 유지하면서 현재 내용으로 채워, 한글에서 편집 가능한 파일로 저장</td></tr>
+                        </tbody></table>
+                        <div class="manual-callout tip">HWPX 다운로드는 이미지가 아니라 실제 한글 표 구조를 가진 문서입니다. 다운로드 후 한글에서 글자·표 내용을 직접 수정할 수 있습니다.</div>
+                    </section>
+
+                    <section class="manual-section" id="manual-files" data-manual-searchable data-manual-keywords="로컬 스토리지 자동 저장 저장 삭제 파일 내보내기 양식 다운로드 복원 브라우저">
+                        <h3><span class="material-symbols-outlined">folder_open</span>11. 파일과 자동 저장</h3>
+                        <h4>자동 로컬 저장</h4>
+                        <p>시간표 데이터와 주요 작업 상태는 현재 브라우저의 <b>로컬스토리지</b>에 자동 저장됩니다.</p>
+                        <ul>
+                            <li>업로드한 시간표</li>
+                            <li>결보강계획서 내역·결재란·사유·관련공문 및 직접 수정한 내용</li>
+                            <li>개인 시간표 선택 교사·검색어·1매/6매 설정</li>
+                            <li>반별 시간표 학년·반·출력 설정</li>
+                            <li>가상 이동 내역</li>
+                            <li>교체불가 고정 시간 및 과목 고정</li>
+                            <li>메인 교사 검색어</li>
+                        </ul>
+                        <div class="manual-callout warn">로컬 저장은 <b>현재 기기·현재 브라우저</b>에만 저장됩니다. 다른 PC나 다른 브라우저에는 자동으로 전달되지 않습니다.</div>
+                        <h4>주요 파일 버튼</h4>
+                        <ul>
+                            <li><b>파일 내보내기</b>: 현재 시간표를 엑셀로 저장합니다.</li>
+                            <li><b>양식 다운로드</b>: 시간표 입력용 기본 엑셀 양식을 받습니다.</li>
+                            <li><b>저장 삭제</b>: 브라우저에 저장된 시간표와 설정을 지우고 새로 시작할 때 사용합니다.</li>
+                        </ul>
+                    </section>
+
+                    <section class="manual-section" id="manual-trouble" data-manual-searchable data-manual-keywords="오류 문제 해결 인식 안됨 창체 HWPX 인쇄 7cm 검색 초기화">
+                        <h3><span class="material-symbols-outlined">build</span>12. 자주 생기는 문제와 해결 방법</h3>
+                        <table class="manual-table"><thead><tr><th>증상</th><th>확인할 내용</th></tr></thead><tbody>
+                            <tr><td>시간표 파일을 열었는데 양식 인식 불가</td><td>교사명 열과 월~금 요일, 교시 구조가 있는지 확인합니다. 필요하면 사이트의 기본 양식을 사용합니다.</td></tr>
+                            <tr><td>교체하면 안 되는 수업이 후보로 나옴</td><td><b>교체불가 고정</b> 또는 <b>과목 고정</b>으로 해당 시간/과목을 잠급니다.</td></tr>
+                            <tr><td>반별 시간표에 수업이 빠짐</td><td>원본 교사 시간표의 수업 칸에 학년-반 정보가 있는지 확인합니다. 창체처럼 반 정보가 생략되는 수업은 담임 정보가 원본에 남아 있어야 정확도가 높습니다.</td></tr>
+                            <tr><td>개인 6매 출력 크기가 달라짐</td><td>브라우저 인쇄 배율을 100%, 용지는 A4로 확인합니다.</td></tr>
+                            <tr><td>이전 데이터가 계속 나타남</td><td>상단 <b>저장 삭제</b>를 눌러 로컬 저장 데이터를 초기화한 뒤 원본 엑셀을 다시 불러옵니다.</td></tr>
+                            <tr><td>HWPX에서 내용 수정이 필요함</td><td>한글 문서(.hwpx)로 다운로드한 뒤 한컴오피스 한글에서 표 셀과 문구를 직접 수정합니다.</td></tr>
+                        </tbody></table>
+                        <div class="manual-callout danger">교체 결과는 실제 학교 수업 운영과 관련되므로 최종 확정 전에는 교사·학급·요일·교시를 반드시 다시 확인하세요.</div>
+                    </section>
+
+                    <div class="manual-no-result" id="manual-no-result">
+                        <span class="material-symbols-outlined text-[30px] block mb-2">search_off</span>
+                        검색어와 일치하는 매뉴얼 항목이 없습니다.
+                    </div>
+                    <div class="manual-footer-note">시간표 교체 검색기 · © 2026 jiseok · 매뉴얼은 현재 사이트 기능을 기준으로 작성되었습니다.</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ================== 결보강계획서 모달 ================== -->
     <div id="plan-modal">
@@ -2947,7 +3246,109 @@
             }
         }
 
+// ==========================================================
+        //                       상세 사용 매뉴얼
+        // ==========================================================
+        function openManualModal() {
+            const modal = document.getElementById('manual-modal');
+            if (!modal) return;
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('manual-open');
+            const search = document.getElementById('manual-search');
+            if (search) {
+                search.value = '';
+                filterManualSections('');
+                setTimeout(() => search.focus(), 50);
+            }
+            const scroller = document.getElementById('manual-scroll');
+            if (scroller) scroller.scrollTop = 0;
+            updateManualNavActive('manual-start');
+        }
+
+        function closeManualModal() {
+            const modal = document.getElementById('manual-modal');
+            if (!modal) return;
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('manual-open');
+        }
+
+        function normalizeManualSearch(value) {
+            return String(value || '').toLocaleLowerCase('ko-KR').replace(/\s+/g, ' ').trim();
+        }
+
+        function filterManualSections(rawQuery) {
+            const query = normalizeManualSearch(rawQuery);
+            const hero = document.querySelector('#manual-scroll .manual-hero');
+            const sections = [...document.querySelectorAll('#manual-scroll .manual-section')];
+            let visibleCount = 0;
+            sections.forEach(section => {
+                const haystack = normalizeManualSearch(`${section.textContent || ''} ${section.dataset.manualKeywords || ''}`);
+                const visible = !query || haystack.includes(query);
+                section.style.display = visible ? '' : 'none';
+                if (visible) visibleCount += 1;
+            });
+            if (hero) hero.style.display = query ? 'none' : '';
+            const noResult = document.getElementById('manual-no-result');
+            if (noResult) noResult.style.display = visibleCount === 0 ? 'block' : 'none';
+            document.querySelectorAll('#manual-nav button[data-manual-target]').forEach(btn => {
+                const target = document.getElementById(btn.dataset.manualTarget);
+                btn.style.display = (!target || target.style.display === 'none') ? 'none' : '';
+            });
+            const scroller = document.getElementById('manual-scroll');
+            if (scroller) scroller.scrollTop = 0;
+        }
+
+        function updateManualNavActive(sectionId) {
+            document.querySelectorAll('#manual-nav button[data-manual-target]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.manualTarget === sectionId);
+            });
+        }
+
+        function setupManualEvents() {
+            const btn = document.getElementById('btn-manual');
+            const closeBtn = document.getElementById('btn-close-manual');
+            const backdrop = document.getElementById('manual-backdrop');
+            const search = document.getElementById('manual-search');
+            const clearSearch = document.getElementById('btn-clear-manual-search');
+            const nav = document.getElementById('manual-nav');
+            const scroller = document.getElementById('manual-scroll');
+            if (btn) btn.addEventListener('click', openManualModal);
+            if (closeBtn) closeBtn.addEventListener('click', closeManualModal);
+            if (backdrop) backdrop.addEventListener('click', closeManualModal);
+            if (search) search.addEventListener('input', () => filterManualSections(search.value));
+            if (clearSearch) clearSearch.addEventListener('click', () => {
+                if (!search) return;
+                search.value = '';
+                filterManualSections('');
+                search.focus();
+            });
+            if (nav) nav.addEventListener('click', event => {
+                const targetBtn = event.target.closest('button[data-manual-target]');
+                if (!targetBtn) return;
+                const target = document.getElementById(targetBtn.dataset.manualTarget);
+                if (!target) return;
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                updateManualNavActive(target.id);
+            });
+            if (scroller && 'IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(entries => {
+                    const visible = entries.filter(entry => entry.isIntersecting)
+                        .sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                    if (visible[0]) updateManualNavActive(visible[0].target.id);
+                }, { root: scroller, threshold: 0.16, rootMargin: '-5% 0px -70% 0px' });
+                document.querySelectorAll('#manual-scroll .manual-section').forEach(section => observer.observe(section));
+            }
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && document.getElementById('manual-modal')?.classList.contains('open')) {
+                    closeManualModal();
+                }
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            setupManualEvents();
             DOM.fileInput.addEventListener('change', handleFileUpload);
             DOM.btnDownload.addEventListener('click', downloadTemplate);
             DOM.btnReset.addEventListener('click', resetSelection);
@@ -5508,3 +5909,4 @@
     <div id="plan-class-printout"></div>
 </body>
 </html>
+
